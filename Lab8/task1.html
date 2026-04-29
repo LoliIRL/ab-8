@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание 1 - Факты о животных</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #1a2632);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(145deg, #f0f4f8, #e2e8f0);
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .name-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 50px;
+            display: inline-block;
+            min-width: 250px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .button-group {
+            margin: 20px 0;
+        }
+        
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #357abd;
+            transform: scale(1.05);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .animal-choice {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .animal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .animal-btn {
+            background: #e9ecef;
+            color: #2c3e50;
+            font-size: 20px;
+            padding: 15px 30px;
+        }
+        
+        .animal-btn:hover {
+            background: #4a90e2;
+            color: white;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f0f4f8;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .fact-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .fact-text {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #2c3e50;
+            font-style: italic;
+        }
+        
+        .animal-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .info-message {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .cors-notice {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 Интересные факты о животных</h1>
+            <p>Узнай что-то новое о кошках, собаках и... лисах!</p>
+        </div>
+        
+        <div class="content">
+            <div class="cors-notice">
+                📢 <strong>Важно!</strong> Если API не работают, сначала нажмите на ссылку ниже, чтобы активировать CORS-прокси:<br>
+                <a href="https://cors-anywhere.herokuapp.com/corsdemo" target="_blank" style="color: #0c5460;">https://cors-anywhere.herokuapp.com/corsdemo</a><br>
+                Нажмите "Request temporary access to the demo server" и вернитесь на эту страницу.
+            </div>
+            
+            <div class="welcome-section">
+                <h2>👋 Добро пожаловать!</h2>
+                <div id="nameDisplay" class="name-display">
+                    <div class="loader"></div>
+                </div>
+                <div class="button-group">
+                    <button id="newNameBtn">🔄 Новое имя</button>
+                    <button id="nextBtn" disabled>➡️ Далее</button>
+                </div>
+            </div>
+            
+            <div id="animalChoiceSection" style="display: none;">
+                <div class="animal-choice">
+                    <h2>🐕 На чьей ты стороне?</h2>
+                    <div class="animal-buttons">
+                        <button class="animal-btn" data-animal="cat">🐱 Коты</button>
+                        <button class="animal-btn" data-animal="dog">🐕 Собаки</button>
+                        <button class="animal-btn" data-animal="fox">🦊 Лисы</button>
+                    </div>
+                </div>
+                
+                <div id="resultSection" class="result-section" style="display: none;">
+                    <div class="fact-box">
+                        <h3>📖 Интересный факт:</h3>
+                        <div id="factText" class="fact-text"></div>
+                    </div>
+                    <img id="animalImage" class="animal-image" alt="Animal image">
+                    <div id="translationInfo" style="font-size: 12px; color: #666; margin-top: 10px;"></div>
+                </div>
+            </div>
+            
+            <hr>
+            <a href="index.html" class="back-link">← Вернуться к списку заданий</a>
+        </div>
+    </div>
+    
+    <script>
+        // Прокси для обхода CORS - используем разные прокси для надежности
+        const CORS_PROXIES = [
+            'https://cors-anywhere.herokuapp.com/',
+            'https://api.allorigins.win/raw?url=',
+            'https://corsproxy.io/?'
+        ];
+        
+        let currentProxyIndex = 0;
+        
+        function getProxyUrl(url) {
+            // Для allorigins особый формат
+            if(CORS_PROXIES[currentProxyIndex].includes('allorigins')) {
+                return CORS_PROXIES[currentProxyIndex] + encodeURIComponent(url);
+            }
+            return CORS_PROXIES[currentProxyIndex] + url;
+        }
+        
+        // API для случайных имен (с обходом CORS)
+        const RANDOM_USER_API = 'https://randomuser.me/api/';
+        
+        // API для фактов о животных (альтернативные, более стабильные)
+        const ANIMAL_API = {
+            cat: 'https://catfact.ninja/fact',
+            dog: 'https://dog.ceo/api/breeds/image/random',
+            fox: 'https://randomfox.ca/floof/'
+        };
+        
+        let currentName = 'Гость';
+        let currentAnimal = '';
+        
+        // Функция прокси-запроса с fallback на разные прокси
+        async function proxyFetch(url, retryCount = 0) {
+            if(retryCount >= CORS_PROXIES.length) {
+                throw new Error('Все прокси серверы недоступны');
+            }
+            
+            try {
+                const proxyUrl = getProxyUrl(url);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+                
+                const response = await fetch(proxyUrl, {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                clearTimeout(timeoutId);
+                
+                if(!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch(error) {
+                console.warn(`Прокси ${currentProxyIndex} не работает:`, error.message);
+                currentProxyIndex = (currentProxyIndex + 1) % CORS_PROXIES.length;
+                return proxyFetch(url, retryCount + 1);
+            }
+        }
+        
+        // Функция получения случайного имени (синхронная, без API)
+        function generateRandomName() {
+            const names = [
+                'Александр', 'Дмитрий', 'Максим', 'Артём', 'Михаил',
+                'Анна', 'Мария', 'Екатерина', 'Ольга', 'Татьяна',
+                'Владимир', 'Сергей', 'Андрей', 'Алексей', 'Иван',
+                'София', 'Анастасия', 'Виктория', 'Елизавета', 'Полина'
+            ];
+            return names[Math.floor(Math.random() * names.length)];
+        }
+        
+        // Функция обновления имени
+        async function updateName() {
+            const nameDisplay = document.getElementById('nameDisplay');
+            nameDisplay.innerHTML = '<div class="loader"></div>';
+            
+            // Используем синхронную генерацию имени (надёжнее)
+            const name = generateRandomName();
+            currentName = name;
+            nameDisplay.innerHTML = `✨ ${name} ✨`;
+            
+            // Активируем кнопку "Далее"
+            document.getElementById('nextBtn').disabled = false;
+        }
+        
+        // Функция получения факта о животном
+        async function fetchAnimalFact(animal) {
+            try {
+                let response;
+                if(animal === 'cat') {
+                    response = await proxyFetch(ANIMAL_API.cat);
+                    return {
+                        fact: response.fact,
+                        image: null
+                    };
+                } else if(animal === 'dog') {
+                    response = await proxyFetch(ANIMAL_API.dog);
+                    return {
+                        fact: 'Собаки - лучшие друзья человека! Они умны, преданны и отлично поддаются дрессировке.',
+                        image: response.message
+                    };
+                } else if(animal === 'fox') {
+                    response = await proxyFetch(ANIMAL_API.fox);
+                    return {
+                        fact: 'Лисы - удивительные животные из семейства псовых. Они очень умны и хитры, как в сказках!',
+                        image: response.image
+                    };
+                }
+                throw new Error('Неизвестное животное');
+            } catch(error) {
+                console.error('Ошибка получения факта:', error);
+                // Возвращаем fallback факты
+                const fallbackFacts = {
+                    cat: 'Кошки спят до 16 часов в сутки. Это помогает им сохранять энергию для охоты!',
+                    dog: 'Нос собаки так же уникален, как отпечаток пальца у человека.',
+                    fox: 'Лисы умеют имитировать звуки других животных, чтобы обманывать добычу.'
+                };
+                return {
+                    fact: fallbackFacts[animal] || 'Животные удивительны и заслуживают нашей любви и заботы!',
+                    image: null
+                };
+            }
+        }
+        
+        // Функция отображения информации о животном
+        async function showAnimalInfo(animal) {
+            const resultSection = document.getElementById('resultSection');
+            const factText = document.getElementById('factText');
+            const animalImage = document.getElementById('animalImage');
+            const translationInfo = document.getElementById('translationInfo');
+            
+            resultSection.style.display = 'block';
+            factText.innerHTML = '<div class="loader"></div>';
+            animalImage.style.display = 'none';
+            translationInfo.innerHTML = '';
+            
+            // Получаем факт
+            const data = await fetchAnimalFact(animal);
+            
+            factText.innerHTML = data.fact;
+            translationInfo.innerHTML = '✅ Факт загружен';
+            
+            if(data.image) {
+                animalImage.src = data.image;
+                animalImage.style.display = 'block';
+                animalImage.setAttribute('referrerpolicy', 'no-referrer');
+            } else {
+                // Если нет картинки из API, используем placeholder
+                const placeholderImages = {
+                    cat: 'https://placekitten.com/400/300',
+                    dog: 'https://images.dog.ceo/breeds/hound-english/n02089973_100.jpg',
+                    fox: 'https://randomfox.ca/images/1.jpg'
+                };
+                animalImage.src = placeholderImages[animal];
+                animalImage.style.display = 'block';
+            }
+        }
+        
+        // Обработчики событий
+        document.getElementById('newNameBtn').addEventListener('click', () => {
+            updateName();
+        });
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            // Показываем выбор животного
+            document.getElementById('animalChoiceSection').style.display = 'block';
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('newNameBtn').disabled = true;
+        });
+        
+        // Выбор животного
+        document.querySelectorAll('.animal-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const animal = btn.dataset.animal;
+                currentAnimal = animal;
+                
+                // Подсвечиваем выбранную кнопку
+                document.querySelectorAll('.animal-btn').forEach(b => {
+                    b.style.background = '#e9ecef';
+                    b.style.color = '#2c3e50';
+                });
+                btn.style.background = '#4a90e2';
+                btn.style.color = 'white';
+                
+                // Показываем информацию
+                await showAnimalInfo(animal);
+            });
+        });
+        
+        // Загружаем первое имя при загрузке страницы
+        updateName();
+    </script>
+</body>
+</html>

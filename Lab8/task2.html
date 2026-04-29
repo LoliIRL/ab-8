@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задание 2 - XHR запросы к API</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #1a2632);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #357abd;
+            transform: scale(1.02);
+        }
+        
+        .result {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .method-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 25px 0 15px 0;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 5px solid #4a90e2;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #4a90e2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .cors-notice {
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 Задание №2</h1>
+            <p>XHR запросы к публичным API: Callback → Promise → Async/Await</p>
+        </div>
+        
+        <div class="content">
+            <div class="cors-notice">
+                📢 <strong>Примечание:</strong> Используются только работающие API без проблем с CORS.
+                API: JSONPlaceholder (тестовые данные), Agify (возраст по имени), Genderize (пол по имени), Nationalize (национальность).
+            </div>
+            
+            <div class="button-group">
+                <button onclick="runCallbackVersion()">🔄 Callback версия</button>
+                <button onclick="runPromiseVersion()">📋 Promise версия</button>
+                <button onclick="runAsyncVersion()">⚡ Async/Await версия</button>
+                <button onclick="clearResults()">🗑️ Очистить</button>
+            </div>
+            
+            <div id="results"></div>
+            
+            <hr>
+            <a href="index.html" class="back-link">← Вернуться к списку заданий</a>
+        </div>
+    </div>
+    
+    <script>
+        // Рабочие API без проблем с CORS
+        const APIS = [
+            { name: 'JSONPlaceholder (тестовые пользователи)', url: 'https://jsonplaceholder.typicode.com/users/1' },
+            { name: 'Agify (возраст по имени "alex")', url: 'https://api.agify.io?name=alex' },
+            { name: 'Genderize (пол по имени "alex")', url: 'https://api.genderize.io?name=alex' },
+            { name: 'Nationalize (национальность по имени "alex")', url: 'https://api.nationalize.io?name=alex' },
+            { name: 'JSONPlaceholder (посты)', url: 'https://jsonplaceholder.typicode.com/posts/1' }
+        ];
+        
+        // Функция XHR запроса
+        function xhrRequest(url, callback) {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            
+            xhr.onreadystatechange = function() {
+                if(xhr.readyState === 4) {
+                    if(xhr.status === 200) {
+                        try {
+                            const data = JSON.parse(xhr.responseText);
+                            callback(null, data);
+                        } catch(e) {
+                            callback(e, null);
+                        }
+                    } else {
+                        callback(new Error(`HTTP ${xhr.status}`), null);
+                    }
+                }
+            };
+            
+            xhr.send();
+        }
+        
+        // Функция-обёртка с коллбэком
+        function request(url, callback) {
+            xhrRequest(url, callback);
+        }
+        
+        // Функция-обёртка с промисом
+        function requestPromise(url) {
+            return new Promise((resolve, reject) => {
+                request(url, (err, data) => {
+                    if(err) reject(err);
+                    else resolve(data);
+                });
+            });
+        }
+        
+        // Функция форматирования результата
+        function formatResult(apiName, data, index) {
+            let displayData = '';
+            if(apiName.includes('JSONPlaceholder (тестовые пользователи)')) {
+                displayData = `${data.name}, email: ${data.email}, телефон: ${data.phone}`;
+            } else if(apiName.includes('Agify')) {
+                displayData = `Имя: ${data.name}, предполагаемый возраст: ${data.age || 'неизвестен'} лет`;
+            } else if(apiName.includes('Genderize')) {
+                let gender = data.gender === 'male' ? 'мужской' : (data.gender === 'female' ? 'женский' : 'неизвестен');
+                displayData = `Имя: ${data.name}, пол: ${gender}, вероятность: ${Math.round(data.probability * 100)}%`;
+            } else if(apiName.includes('Nationalize')) {
+                let country = data.country[0] ? data.country[0].country_id : 'неизвестно';
+                let probability = data.country[0] ? Math.round(data.country[0].probability * 100) : 0;
+                displayData = `Имя: ${data.name}, страна: ${country}, вероятность: ${probability}%`;
+            } else if(apiName.includes('JSONPlaceholder (посты)')) {
+                displayData = `Заголовок: "${data.title.substring(0, 50)}..."`;
+            } else {
+                displayData = JSON.stringify(data).substring(0, 200);
+            }
+            
+            return `<div class="status success">✅ API ${index+1}: ${apiName}<br>   📦 ${displayData}</div>`;
+        }
+        
+        // === 1. Callback версия (последовательные запросы) ===
+        function runCallbackVersion() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="method-title">📌 Callback версия (последовательные XHR запросы)</div>';
+            
+            let currentIndex = 0;
+            let output = '';
+            
+            function makeRequest(index) {
+                if(index >= APIS.length) {
+                    resultsDiv.innerHTML += output;
+                    resultsDiv.innerHTML += '<div class="status info">✅ Все запросы выполнены (Callback)</div>';
+                    return;
+                }
+                
+                const api = APIS[index];
+                output += `<div class="status info">🔄 Запрос ${index+1}: ${api.name}...</div>`;
+                resultsDiv.innerHTML += `<div class="status info">🔄 Запрос ${index+1}: ${api.name}...</div>`;
+                
+                request(api.url, (err, data) => {
+                    if(err) {
+                        output += `<div class="status error">❌ Ошибка ${api.name}: ${err.message}</div>`;
+                    } else {
+                        output += formatResult(api.name, data, index);
+                    }
+                    resultsDiv.innerHTML += output;
+                    output = '';
+                    makeRequest(index + 1);
+                });
+            }
+            
+            makeRequest(0);
+        }
+        
+        // === 2. Promise версия (через then) ===
+        async function runPromiseVersion() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="method-title">📌 Promise версия (последовательные запросы через then)</div>';
+            
+            let promise = Promise.resolve();
+            
+            for(let i = 0; i < APIS.length; i++) {
+                const api = APIS[i];
+                resultsDiv.innerHTML += `<div class="status info">🔄 Запрос ${i+1}: ${api.name}...</div>`;
+                
+                promise = promise.then(() => {
+                    return requestPromise(api.url);
+                }).then(data => {
+                    resultsDiv.innerHTML += formatResult(api.name, data, i);
+                }).catch(err => {
+                    resultsDiv.innerHTML += `<div class="status error">❌ Ошибка ${api.name}: ${err.message}</div>`;
+                });
+            }
+            
+            promise.then(() => {
+                resultsDiv.innerHTML += '<div class="status info">✅ Все запросы выполнены (Promise)</div>';
+            });
+        }
+        
+        // === 3. Async/Await версия ===
+        async function runAsyncVersion() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="method-title">📌 Async/Await версия (последовательные запросы)</div>';
+            
+            for(let i = 0; i < APIS.length; i++) {
+                const api = APIS[i];
+                resultsDiv.innerHTML += `<div class="status info">🔄 Запрос ${i+1}: ${api.name}...</div>`;
+                
+                try {
+                    const data = await requestPromise(api.url);
+                    resultsDiv.innerHTML += formatResult(api.name, data, i);
+                } catch(err) {
+                    resultsDiv.innerHTML += `<div class="status error">❌ Ошибка ${api.name}: ${err.message}</div>`;
+                }
+            }
+            
+            resultsDiv.innerHTML += '<div class="status info">✅ Все запросы выполнены (Async/Await)</div>';
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
